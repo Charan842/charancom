@@ -1,0 +1,278 @@
+{% extends 'home.html' %}
+{% block content %}
+<div class="container-fluid p-4">
+  <!-- Header Section -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <h2 class="mb-1 fw-bold text-primary">
+            <i class="bi bi-pencil-square me-2"></i>Compose Email
+          </h2>
+          <p class="text-muted mb-0">Create and send a new message</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary" onclick="history.back()">
+            <i class="bi bi-arrow-left me-1"></i>Back
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compose Form Card -->
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent border-0 pb-0">
+          <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-envelope me-2"></i>New Message
+          </h5>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" enctype="multipart/form-data" id="composeForm">
+            {% csrf_token %}
+            
+            <!-- Recipient Field -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">
+                <i class="bi bi-person me-1"></i>To
+              </label>
+              {{ form.recipient }}
+              {% if form.recipient.errors %}
+                <div class="text-danger small mt-1">
+                  <i class="bi bi-exclamation-circle me-1"></i>
+                  {% for error in form.recipient.errors %}
+                    {{ error }}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Subject Field -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">
+                <i class="bi bi-chat-text me-1"></i>Subject
+              </label>
+              {{ form.subject }}
+              {% if form.subject.errors %}
+                <div class="text-danger small mt-1">
+                  <i class="bi bi-exclamation-circle me-1"></i>
+                  {% for error in form.subject.errors %}
+                    {{ error }}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Labels Field -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">
+                <i class="bi bi-tag me-1"></i>Labels
+              </label>
+              {{ form.labels }}
+              {% if form.labels.errors %}
+                <div class="text-danger small mt-1">
+                  <i class="bi bi-exclamation-circle me-1"></i>
+                  {% for error in form.labels.errors %}
+                    {{ error }}
+                  {% endfor %}
+                </div>
+              {% endif %}
+              <div class="form-text">
+                <i class="bi bi-info-circle me-1"></i>Select labels to organize your email
+              </div>
+            </div>
+
+            <!-- Body Field -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">
+                <i class="bi bi-file-text me-1"></i>Message
+              </label>
+              {{ form.body }}
+              {% if form.body.errors %}
+                <div class="text-danger small mt-1">
+                  <i class="bi bi-exclamation-circle me-1"></i>
+                  {% for error in form.body.errors %}
+                    {{ error }}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Attachments Field -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">
+                <i class="bi bi-paperclip me-1"></i>Attachments
+              </label>
+              <div class="input-group">
+                <input type="file" name="attachments" class="form-control" multiple id="attachmentInput">
+                <button class="btn btn-outline-secondary" type="button" onclick="document.getElementById('attachmentInput').click()">
+                  <i class="bi bi-folder-plus me-1"></i>Browse
+                </button>
+              </div>
+              <div class="form-text">
+                <i class="bi bi-info-circle me-1"></i>You can select multiple files to attach
+              </div>
+              <div id="fileList" class="mt-2"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-3 justify-content-end">
+              <button type="button" class="btn btn-outline-secondary" onclick="saveDraft()">
+                <i class="bi bi-save me-1"></i>Save Draft
+              </button>
+              <button type="submit" class="btn btn-primary" id="sendButton">
+                <i class="bi bi-send me-1"></i>Send Email
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-body text-center p-4">
+        <div class="spinner-border text-primary mb-3" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <h6 class="mb-0">Sending Email...</h6>
+        <p class="text-muted small mb-0">Please wait while we send your message</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.ckeditor.com/4.22.1/standard/ckeditor.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize CKEditor
+    var bodyField = document.querySelector('textarea[name="body"]');
+    if (bodyField) {
+        CKEDITOR.replace(bodyField, {
+            height: 300,
+            removePlugins: 'elementspath',
+            resize_enabled: false,
+            toolbar: [
+                { name: 'document', items: ['Source'] },
+                { name: 'clipboard', items: ['Cut', 'Copy', 'Paste', 'PasteText', 'PasteFromWord', '-', 'Undo', 'Redo'] },
+                { name: 'editing', items: ['Find', 'Replace', '-', 'SelectAll', '-', 'SpellChecker', 'Scayt'] },
+                '/',
+                { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike', 'Subscript', 'Superscript', '-', 'RemoveFormat'] },
+                { name: 'paragraph', items: ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent', '-', 'Blockquote', 'CreateDiv', '-', 'JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock', '-', 'BidiLtr', 'BidiRtl'] },
+                { name: 'links', items: ['Link', 'Unlink', 'Anchor'] },
+                { name: 'insert', items: ['Image', 'Flash', 'Table', 'HorizontalRule', 'Smiley', 'SpecialChar', 'PageBreak', 'Iframe'] },
+                '/',
+                { name: 'styles', items: ['Styles', 'Format', 'Font', 'FontSize'] },
+                { name: 'colors', items: ['TextColor', 'BGColor'] },
+                { name: 'tools', items: ['Maximize', 'ShowBlocks'] }
+            ]
+        });
+    }
+
+    // File attachment preview
+    const attachmentInput = document.getElementById('attachmentInput');
+    const fileList = document.getElementById('fileList');
+    
+    attachmentInput.addEventListener('change', function() {
+        fileList.innerHTML = '';
+        const files = this.files;
+        
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const fileItem = document.createElement('div');
+            fileItem.className = 'd-flex align-items-center justify-content-between p-2 bg-light rounded mb-2';
+            fileItem.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-file-earmark me-2 text-primary"></i>
+                    <span class="small">${file.name}</span>
+                    <span class="text-muted small ms-2">(${(file.size / 1024).toFixed(1)} KB)</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeFile(${i})">
+                    <i class="bi bi-x"></i>
+                </button>
+            `;
+            fileList.appendChild(fileItem);
+        }
+    });
+
+    // Form submission
+    const composeForm = document.getElementById('composeForm');
+    const sendButton = document.getElementById('sendButton');
+    
+    composeForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Show loading modal
+        const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+        loadingModal.show();
+        
+        // Disable send button
+        sendButton.disabled = true;
+        sendButton.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Sending...';
+        
+        // Submit form
+        this.submit();
+    });
+});
+
+function removeFile(index) {
+    const input = document.getElementById('attachmentInput');
+    const dt = new DataTransfer();
+    const { files } = input;
+    
+    for (let i = 0; i < files.length; i++) {
+        if (i !== index) {
+            dt.items.add(files[i]);
+        }
+    }
+    
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change'));
+}
+
+function saveDraft() {
+    // Implementation for saving draft
+    showToast('Draft saved successfully!', 'success');
+}
+
+function showToast(message, type = 'info') {
+    const toastContainer = document.getElementById('toastContainer') || createToastContainer();
+    
+    const toast = document.createElement('div');
+    toast.className = `toast align-items-center text-white bg-${type} border-0`;
+    toast.setAttribute('role', 'alert');
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="bi bi-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                ${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    
+    toastContainer.appendChild(toast);
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+    
+    toast.addEventListener('hidden.bs.toast', () => {
+        toast.remove();
+    });
+}
+
+function createToastContainer() {
+    const container = document.createElement('div');
+    container.id = 'toastContainer';
+    container.className = 'toast-container position-fixed top-0 end-0 p-3';
+    container.style.zIndex = '9999';
+    document.body.appendChild(container);
+    return container;
+}
+</script>
+{% endblock %} 

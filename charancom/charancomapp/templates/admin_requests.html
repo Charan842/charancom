@@ -1,0 +1,471 @@
+{% extends 'home.html' %}
+{% block content %}
+<div class="container-fluid p-4">
+  <!-- Header Section -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <h2 class="mb-1 fw-bold text-primary">
+            <i class="bi bi-headset me-2"></i>User Contact Requests
+          </h2>
+          <p class="text-muted mb-0">Manage and respond to user inquiries</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-primary" onclick="location.reload()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-circle mb-3" style="width: 60px; height: 60px;">
+            <i class="bi bi-envelope text-primary fs-4"></i>
+          </div>
+          <h4 class="fw-bold mb-1">{{ total_requests }}</h4>
+          <p class="text-muted mb-0 small">Total Requests</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 rounded-circle mb-3" style="width: 60px; height: 60px;">
+            <i class="bi bi-clock text-warning fs-4"></i>
+          </div>
+          <h4 class="fw-bold mb-1">{{ pending_requests }}</h4>
+          <p class="text-muted mb-0 small">Pending</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 rounded-circle mb-3" style="width: 60px; height: 60px;">
+            <i class="bi bi-check-circle text-success fs-4"></i>
+          </div>
+          <h4 class="fw-bold mb-1">{{ handled_requests }}</h4>
+          <p class="text-muted mb-0 small">Handled</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="d-inline-flex align-items-center justify-content-center bg-info bg-opacity-10 rounded-circle mb-3" style="width: 60px; height: 60px;">
+            <i class="bi bi-graph-up text-info fs-4"></i>
+          </div>
+          <h4 class="fw-bold mb-1">{{ completion_rate }}%</h4>
+          <p class="text-muted mb-0 small">Completion Rate</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Table Card -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent border-0 pb-0">
+      <div class="d-flex align-items-center justify-content-between">
+        <h5 class="mb-0 fw-semibold">
+          <i class="bi bi-table me-2"></i>Request Details
+        </h5>
+        <div class="d-flex gap-2">
+          <div class="input-group input-group-sm" style="width: 250px;">
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-search text-muted"></i>
+            </span>
+            <input type="text" class="form-control border-start-0" id="searchInput" placeholder="Search requests...">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0" id="requestsTable">
+          <thead class="table-light">
+            <tr>
+              <th class="border-0 px-4 py-3 fw-semibold">
+                <i class="bi bi-person me-1"></i>User
+              </th>
+              <th class="border-0 px-4 py-3 fw-semibold">
+                <i class="bi bi-telephone me-1"></i>Contact
+              </th>
+              <th class="border-0 px-4 py-3 fw-semibold">
+                <i class="bi bi-chat-dots me-1"></i>Message
+              </th>
+              <th class="border-0 px-4 py-3 fw-semibold">
+                <i class="bi bi-calendar me-1"></i>Date
+              </th>
+              <th class="border-0 px-4 py-3 fw-semibold text-center">
+                <i class="bi bi-gear me-1"></i>Status
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req in requests %}
+            <tr class="align-middle" data-email="{{ req.email|lower }}" data-message="{{ req.message|lower }}">
+              <td class="px-4 py-3">
+                <div class="d-flex align-items-center">
+                  <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-circle me-3" style="width: 40px; height: 40px;">
+                    <i class="bi bi-person text-primary"></i>
+                  </div>
+                  <div>
+                    <div class="fw-semibold">{{ req.email|default:'Anonymous' }}</div>
+                    <small class="text-muted">{{ req.created_at|timesince }} ago</small>
+                  </div>
+                </div>
+              </td>
+              <td class="px-4 py-3">
+                {% if req.alt_contact %}
+                  <div class="d-flex align-items-center">
+                    <i class="bi bi-telephone text-muted me-2"></i>
+                    <span>{{ req.alt_contact }}</span>
+                  </div>
+                {% else %}
+                  <span class="text-muted fst-italic">Not provided</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3">
+                <div class="text-truncate" style="max-width: 300px;" title="{{ req.message }}">
+                  {{ req.message|truncatechars:100 }}
+                </div>
+                {% if req.message|length > 100 %}
+                  <button class="btn btn-link btn-sm p-0 text-decoration-none" onclick="showFullMessage('{{ req.message|escapejs }}')">
+                    Read more
+                  </button>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3">
+                <div class="d-flex flex-column">
+                  <span class="fw-semibold">{{ req.created_at|date:'M d, Y' }}</span>
+                  <small class="text-muted">{{ req.created_at|date:'g:i A' }}</small>
+                </div>
+              </td>
+              <td class="px-4 py-3 text-center">
+                {% if req.handled %}
+                  <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">
+                    <i class="bi bi-check-circle me-1"></i>Handled
+                  </span>
+                {% else %}
+                  <div class="d-flex flex-column align-items-center gap-2">
+                    <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2 rounded-pill">
+                      <i class="bi bi-clock me-1"></i>Pending
+                    </span>
+                    <button class="btn btn-primary btn-sm mark-handled-btn" data-id="{{ req.id }}" data-email="{{ req.email }}">
+                      <i class="bi bi-reply me-1"></i>Respond
+                    </button>
+                  </div>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="text-center py-5">
+                <div class="d-flex flex-column align-items-center">
+                  <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-circle mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-inbox text-muted fs-1"></i>
+                  </div>
+                  <h5 class="text-muted mb-2">No requests found</h5>
+                  <p class="text-muted mb-0">All caught up! No pending contact requests.</p>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for admin reply -->
+<div class="modal fade" id="adminReplyModal" tabindex="-1" aria-labelledby="adminReplyModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <div class="d-flex align-items-center">
+          <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-circle me-3" style="width: 50px; height: 50px;">
+            <i class="bi bi-reply text-primary fs-4"></i>
+          </div>
+          <div>
+            <h5 class="modal-title mb-1" id="adminReplyModalLabel">Send Response to User</h5>
+            <p class="text-muted mb-0 small">Reply to the user's inquiry and mark as handled</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="adminReplyForm">
+          {% csrf_token %}
+          <input type="hidden" name="req_id" id="adminReplyReqId">
+          
+          <!-- User Info Card -->
+          <div class="card bg-light border-0 mb-4">
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-person text-muted me-2"></i>
+                    <span class="fw-semibold" id="modalUserEmail">User Email</span>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-calendar text-muted me-2"></i>
+                    <span class="text-muted" id="modalRequestDate">Request Date</span>
+                  </div>
+                </div>
+              </div>
+              <div class="border-top pt-3">
+                <div class="d-flex align-items-start">
+                  <i class="bi bi-chat-dots text-muted me-2 mt-1"></i>
+                  <div>
+                    <small class="text-muted d-block mb-1">Original Message:</small>
+                    <div class="bg-white p-3 rounded border" id="modalOriginalMessage">
+                      Loading...
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">
+              <i class="bi bi-pencil me-1"></i>Your Response
+            </label>
+            <textarea name="reply_message" id="adminReplyMessage" class="form-control" rows="6" required 
+                      placeholder="Type your professional response to the user..."></textarea>
+            <div class="form-text">
+              <i class="bi bi-info-circle me-1"></i>This message will be sent as a notification to the user.
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x me-1"></i>Cancel
+        </button>
+        <button type="submit" form="adminReplyForm" class="btn btn-primary">
+          <i class="bi bi-send me-1"></i>Send & Mark as Handled
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Full Message Modal -->
+<div class="modal fade" id="fullMessageModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0">
+        <h5 class="modal-title">
+          <i class="bi bi-chat-dots me-2"></i>Full Message
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="fullMessageContent" class="bg-light p-3 rounded"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;"></div>
+
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function showFullMessage(message) {
+    document.getElementById('fullMessageContent').textContent = message;
+    new bootstrap.Modal(document.getElementById('fullMessageModal')).show();
+}
+
+// Search functionality
+document.getElementById('searchInput').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#requestsTable tbody tr');
+    
+    rows.forEach(row => {
+        const email = row.getAttribute('data-email') || '';
+        const message = row.getAttribute('data-message') || '';
+        
+        if (email.includes(searchTerm) || message.includes(searchTerm)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('DOM loaded, setting up admin requests functionality...');
+  
+  // Open modal and set req_id
+  document.querySelectorAll('.mark-handled-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const reqId = this.getAttribute('data-id');
+      const userEmail = this.getAttribute('data-email');
+      
+      // Find the row to get additional data
+      const row = this.closest('tr');
+      const dateCell = row.querySelector('td:nth-child(4) .fw-semibold');
+      const messageCell = row.querySelector('td:nth-child(3) .text-truncate');
+      const fullMessage = row.getAttribute('data-message');
+      
+      document.getElementById('adminReplyReqId').value = reqId;
+      document.getElementById('modalUserEmail').textContent = userEmail || 'Anonymous';
+      document.getElementById('modalRequestDate').textContent = dateCell ? dateCell.textContent : '';
+      document.getElementById('modalOriginalMessage').textContent = fullMessage || (messageCell ? messageCell.textContent : '');
+      document.getElementById('adminReplyMessage').value = '';
+      
+      var modal = new bootstrap.Modal(document.getElementById('adminReplyModal'));
+      modal.show();
+    });
+  });
+  
+  // Handle admin reply form submit
+  var replyForm = document.getElementById('adminReplyForm');
+  console.log('Reply form found:', replyForm);
+  if (replyForm) {
+    replyForm.onsubmit = function(e) {
+      e.preventDefault();
+      var req_id = document.getElementById('adminReplyReqId').value;
+      var message = document.getElementById('adminReplyMessage').value;
+      
+      // Validate required fields
+      if (!req_id) {
+        alert('Error: Request ID is missing.');
+        return;
+      }
+      if (!message.trim()) {
+        alert('Error: Please enter a response message.');
+        return;
+      }
+      
+      // Show loading state
+      const submitBtn = document.querySelector('#adminReplyModal button[type="submit"]');
+      if (!submitBtn) {
+        console.error('Submit button not found');
+        return;
+      }
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Sending...';
+      submitBtn.disabled = true;
+      
+      console.log('Sending request with data:', {id: req_id, reply_message: message});
+      console.log('Submit button found:', submitBtn);
+      
+      fetch('{% url "mark_request_handled" %}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({id: req_id, reply_message: message})
+      })
+            .then(res => {
+        console.log('Response status:', res.status);
+        console.log('Response headers:', res.headers);
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        return res.json();
+      })
+      .then(data => {
+        console.log('Response data:', data);
+        if (data.success) {
+              // Update UI
+              var btn = document.querySelector('.mark-handled-btn[data-id="'+req_id+'"]');
+              console.log('Button found:', btn);
+              if (btn) {
+                const statusCell = btn.closest('td');
+                console.log('Status cell found:', statusCell);
+                if (statusCell) {
+                  statusCell.innerHTML = `
+                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">
+                      <i class="bi bi-check-circle me-1"></i>Handled
+                    </span>
+                  `;
+                } else {
+                  console.warn('Status cell not found for button with req_id:', req_id);
+                }
+              } else {
+                console.warn('Button not found for req_id:', req_id);
+              }
+              var modal = bootstrap.Modal.getInstance(document.getElementById('adminReplyModal'));
+              if (modal) modal.hide();
+              
+              // Show success toast
+              showToast('Response sent successfully!', 'success');
+            } else {
+              console.error('Server error:', data.error);
+              alert('Error: ' + (data.error || 'Could not mark as handled.'));
+            }
+          })
+      .catch(error => {
+        console.error('Fetch error:', error);
+        alert('An error occurred while sending the response. Check console for details.');
+      })
+      .finally(() => {
+        // Reset button state
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      });
+    };
+  }
+});
+
+// Toast notification function
+function showToast(message, type = 'info') {
+  const toastContainer = document.getElementById('toastContainer');
+  
+  if (!toastContainer) {
+    console.error('Toast container not found');
+    alert(message); // Fallback to alert if toast container is missing
+    return;
+  }
+  
+  const toast = document.createElement('div');
+  toast.className = `toast align-items-center text-white bg-${type} border-0`;
+  toast.setAttribute('role', 'alert');
+  toast.innerHTML = `
+    <div class="d-flex">
+      <div class="toast-body">
+        <i class="bi bi-${type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>
+        ${message}
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  `;
+  
+  toastContainer.appendChild(toast);
+  const bsToast = new bootstrap.Toast(toast);
+  bsToast.show();
+  
+  // Remove toast after it's hidden
+  toast.addEventListener('hidden.bs.toast', () => {
+    toast.remove();
+  });
+}
+</script>
+{% endblock %} 

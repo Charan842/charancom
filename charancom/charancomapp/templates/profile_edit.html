@@ -1,0 +1,46 @@
+{% extends 'home.html' %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card p-4">
+        <h3 class="mb-4">Edit Profile</h3>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% if form.profile_pic.value %}
+            <div class="mb-3 text-center">
+              <img src="{{ form.instance.profile_pic.url }}" alt="Profile" class="rounded-circle mb-2" width="80" height="80" style="object-fit:cover;">
+            </div>
+          {% endif %}
+          <div class="mb-3">
+            {{ form.profile_pic.label_tag }}
+            {{ form.profile_pic }}
+            {% if form.profile_pic.errors %}<div class="text-danger small">{{ form.profile_pic.errors }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            {{ form.first_name.label_tag }}
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<div class="text-danger small">{{ form.first_name.errors }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            {{ form.last_name.label_tag }}
+            {{ form.last_name }}
+            {% if form.last_name.errors %}<div class="text-danger small">{{ form.last_name.errors }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            {{ form.date_of_birth.label_tag }}
+            {{ form.date_of_birth }}
+            {% if form.date_of_birth.errors %}<div class="text-danger small">{{ form.date_of_birth.errors }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            {{ form.theme.label_tag }}
+            {{ form.theme }}
+            {% if form.theme.errors %}<div class="text-danger small">{{ form.theme.errors }}</div>{% endif %}
+          </div>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} 

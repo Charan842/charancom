@@ -1,0 +1,379 @@
+{% extends 'home.html' %}
+{% block content %}
+<div class="container-fluid p-4">
+  <!-- Header Section -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <h2 class="mb-1 fw-bold text-primary">
+            <i class="bi bi-send me-2"></i>Sent Mail
+          </h2>
+          <p class="text-muted mb-0">View your sent messages</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-primary" onclick="location.reload()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if emails %}
+  <!-- Stats Cards -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-circle mb-3" style="width: 60px; height: 60px;">
+            <i class="bi bi-send text-primary fs-4"></i>
+          </div>
+          <h4 class="fw-bold mb-1">{{ emails|length }}</h4>
+          <p class="text-muted mb-0 small">Total Sent</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 rounded-circle mb-3" style="width: 60px; height: 60px;">
+            <i class="bi bi-star text-success fs-4"></i>
+          </div>
+          <h4 class="fw-bold mb-1">
+            {% with starred_count=0 %}
+              {% for email in emails %}
+                {% if email.starred %}
+                  {% with starred_count=starred_count|add:1 %}{% endwith %}
+                {% endif %}
+              {% endfor %}
+              {{ starred_count }}
+            {% endwith %}
+          </h4>
+          <p class="text-muted mb-0 small">Starred</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="d-inline-flex align-items-center justify-content-center bg-info bg-opacity-10 rounded-circle mb-3" style="width: 60px; height: 60px;">
+            <i class="bi bi-tag text-info fs-4"></i>
+          </div>
+          <h4 class="fw-bold mb-1">
+            {% with labeled_count=0 %}
+              {% for email in emails %}
+                {% if email.labels.all %}
+                  {% with labeled_count=labeled_count|add:1 %}{% endwith %}
+                {% endif %}
+              {% endfor %}
+              {{ labeled_count }}
+            {% endwith %}
+          </h4>
+          <p class="text-muted mb-0 small">Labeled</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 rounded-circle mb-3" style="width: 60px; height: 60px;">
+            <i class="bi bi-paperclip text-warning fs-4"></i>
+          </div>
+          <h4 class="fw-bold mb-1">
+            {% with attachment_count=0 %}
+              {% for email in emails %}
+                {% if email.attachments.all %}
+                  {% with attachment_count=attachment_count|add:1 %}{% endwith %}
+                {% endif %}
+              {% endfor %}
+              {{ attachment_count }}
+            {% endwith %}
+          </h4>
+          <p class="text-muted mb-0 small">With Attachments</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Email List Card -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent border-0 pb-0">
+      <div class="d-flex align-items-center justify-content-between">
+        <h5 class="mb-0 fw-semibold">
+          <i class="bi bi-list-ul me-2"></i>Sent Messages
+        </h5>
+        <div class="d-flex gap-2">
+          <div class="input-group input-group-sm" style="width: 250px;">
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-search text-muted"></i>
+            </span>
+            <input type="text" class="form-control border-start-0" id="searchInput" placeholder="Search sent emails...">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      <form id="bulkActionForm">
+        {% csrf_token %}
+        
+        <!-- Bulk Actions Bar -->
+        <div class="d-flex align-items-center p-3 border-bottom bg-light d-none" id="bulkActionBar">
+          <div class="d-flex align-items-center me-3">
+            <input type="checkbox" id="selectAll" class="form-check-input me-2">
+            <label for="selectAll" class="form-label mb-0 fw-semibold">Select All</label>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="mark_read">
+              <i class="bi bi-check-circle me-1"></i>Mark as Read
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="mark_unread">
+              <i class="bi bi-circle me-1"></i>Mark as Unread
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-action="archive">
+              <i class="bi bi-archive me-1"></i>Archive
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete">
+              <i class="bi bi-trash me-1"></i>Delete
+            </button>
+          </div>
+        </div>
+
+        <!-- Email List -->
+        <div class="list-group list-group-flush">
+          {% for email in emails %}
+            <div class="list-group-item border-0 py-3 px-4 email-item" data-recipient="{{ email.recipient.email|lower }}" data-subject="{{ email.subject|lower }}">
+              <div class="d-flex align-items-center">
+                <div class="me-3">
+                  <input type="checkbox" class="form-check-input email-checkbox" value="{{ email.pk }}">
+                </div>
+                
+                <div class="flex-grow-1">
+                  <a href="{% url 'email_detail' email.pk %}" class="text-decoration-none text-reset">
+                    <div class="d-flex align-items-center justify-content-between">
+                      <div class="d-flex align-items-center">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 rounded-circle me-3" style="width: 40px; height: 40px;">
+                          <i class="bi bi-person-check text-success"></i>
+                        </div>
+                        <div>
+                          <div class="d-flex align-items-center">
+                            <span class="fw-semibold text-dark">To: {{ email.recipient.email }}</span>
+                            {% if email.attachments.all %}
+                              <span class="badge bg-warning ms-2">
+                                <i class="bi bi-paperclip me-1"></i>{{ email.attachments.all|length }}
+                              </span>
+                            {% endif %}
+                          </div>
+                          <div class="text-muted small">{{ email.subject }}</div>
+                          <div class="text-muted small">{{ email.sent_at|date:'M d, g:i A' }}</div>
+                        </div>
+                      </div>
+                      
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex gap-1">
+                          {% for label in email.labels.all %}
+                            <span class="badge" style="background: {{ label.color }}; color: #fff; font-size: 0.7rem;">{{ label.name }}</span>
+                          {% endfor %}
+                        </div>
+                        <button class="btn btn-link p-0 star-toggle" data-email-id="{{ email.pk }}" tabindex="-1" aria-label="Star">
+                          {% if email.starred %}
+                            <i class="bi bi-star-fill text-warning"></i>
+                          {% else %}
+                            <i class="bi bi-star text-muted"></i>
+                          {% endif %}
+                        </button>
+                      </div>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <!-- Empty State -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+      <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-circle mb-4" style="width: 100px; height: 100px;">
+        <i class="bi bi-send text-muted fs-1"></i>
+      </div>
+      <h4 class="text-muted mb-2">No sent emails yet</h4>
+      <p class="text-muted mb-4">Start by composing and sending your first email!</p>
+      <a href="{% url 'compose' %}" class="btn btn-primary">
+        <i class="bi bi-pencil me-2"></i>Compose Email
+      </a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+// Search functionality
+document.getElementById('searchInput').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const emailItems = document.querySelectorAll('.email-item');
+    
+    emailItems.forEach(item => {
+        const recipient = item.getAttribute('data-recipient') || '';
+        const subject = item.getAttribute('data-subject') || '';
+        
+        if (recipient.includes(searchTerm) || subject.includes(searchTerm)) {
+            item.style.display = '';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+  const selectAll = document.getElementById('selectAll');
+  const checkboxes = document.querySelectorAll('.email-checkbox');
+  const bulkBar = document.getElementById('bulkActionBar');
+  
+  function updateBulkBar() {
+    const checked = document.querySelectorAll('.email-checkbox:checked').length;
+    if (checked > 0) {
+      bulkBar.style.display = 'flex !important';
+      bulkBar.classList.remove('d-none');
+    } else {
+      bulkBar.style.display = 'none !important';
+      bulkBar.classList.add('d-none');
+    }
+  }
+  
+  selectAll && selectAll.addEventListener('change', function() {
+    checkboxes.forEach(cb => { cb.checked = selectAll.checked; });
+    updateBulkBar();
+  });
+  
+  checkboxes.forEach(cb => {
+    cb.addEventListener('change', function() {
+      updateBulkBar();
+      if (!this.checked) selectAll.checked = false;
+    });
+  });
+  
+  bulkBar && bulkBar.querySelectorAll('button[data-action]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const action = this.getAttribute('data-action');
+      const ids = Array.from(document.querySelectorAll('.email-checkbox:checked')).map(cb => cb.value);
+      if (!ids.length) return;
+      
+      // Show loading state
+      const originalText = this.innerHTML;
+      this.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Processing...';
+      this.disabled = true;
+      
+      fetch('{% url "bulk_action" %}', {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({action, ids})
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          ids.forEach(id => {
+            const row = document.querySelector('.email-checkbox[value="'+id+'"]')?.closest('.email-item');
+            if (action === 'delete' || action === 'archive') {
+              row && row.remove();
+            } else if (action === 'mark_read') {
+              row && row.classList.remove('bg-light');
+            } else if (action === 'mark_unread') {
+              row && row.classList.add('bg-light');
+            }
+          });
+          // Uncheck all checkboxes and selectAll after action
+          selectAll.checked = false;
+          checkboxes.forEach(cb => { cb.checked = false; });
+          updateBulkBar();
+          
+          // Show success toast
+          showToast(`Successfully ${action.replace('_', ' ')} ${ids.length} email(s)`, 'success');
+        } else {
+          showToast('Error processing request', 'danger');
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        showToast('An error occurred', 'danger');
+      })
+      .finally(() => {
+        // Reset button state
+        this.innerHTML = originalText;
+        this.disabled = false;
+      });
+    });
+  });
+  
+  // Star toggle functionality
+  document.querySelectorAll('.star-toggle').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const emailId = this.getAttribute('data-email-id');
+      const icon = this.querySelector('i');
+      
+      fetch('{% url "toggle_starred" %}', {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({email_id: emailId})
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          if (data.starred) {
+            icon.className = 'bi bi-star-fill text-warning';
+          } else {
+            icon.className = 'bi bi-star text-muted';
+          }
+        }
+      });
+    });
+  });
+});
+
+// Toast notification function
+function showToast(message, type = 'info') {
+  const toastContainer = document.getElementById('toastContainer') || createToastContainer();
+  
+  const toast = document.createElement('div');
+  toast.className = `toast align-items-center text-white bg-${type} border-0`;
+  toast.setAttribute('role', 'alert');
+  toast.innerHTML = `
+    <div class="d-flex">
+      <div class="toast-body">
+        <i class="bi bi-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+        ${message}
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  `;
+  
+  toastContainer.appendChild(toast);
+  const bsToast = new bootstrap.Toast(toast);
+  bsToast.show();
+  
+  // Remove toast after it's hidden
+  toast.addEventListener('hidden.bs.toast', () => {
+    toast.remove();
+  });
+}
+
+function createToastContainer() {
+  const container = document.createElement('div');
+  container.id = 'toastContainer';
+  container.className = 'toast-container position-fixed top-0 end-0 p-3';
+  container.style.zIndex = '9999';
+  document.body.appendChild(container);
+  return container;
+}
+</script>
+{% endblock %} 

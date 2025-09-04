@@ -1,0 +1,22 @@
+{% extends 'home.html' %}
+{% block content %}
+<h2 class="mb-4">Label: <span class="badge" style="background: {{ label.color }}; color: #fff;">{{ label.name }}</span></h2>
+{% if emails %}
+<div class="list-group">
+    {% for email in emails %}
+    <a href="{% url 'email_detail' email.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+        <div>
+            <span class="fw-bold">{% if email.sender == request.user %}To: {{ email.recipient.email }}{% else %}From: {{ email.sender.email }}{% endif %}</span>
+            <span class="ms-2">{{ email.subject }}</span>
+            <span class="text-muted ms-2">{{ email.sent_at|date:'M d, H:i' }}</span>
+            {% for l in email.labels.all %}
+            <span class="badge ms-1" style="background: {{ l.color }}; color: #fff;">{{ l.name }}</span>
+            {% endfor %}
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">No emails with this label.</div>
+{% endif %}
+{% endblock %} 

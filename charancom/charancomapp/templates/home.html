@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charancom Mail</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --bg-main: #fff;
+            --bg-sidebar: #fff;
+            --bg-card: #fff;
+            --text-main: #222;
+            --text-muted: #6c757d;
+            --sidebar-shadow: 2px 0 8px rgba(80,80,180,0.05);
+            --card-border: #e5e7eb;
+        }
+        [data-theme="dark"] {
+            --bg-main: #181a1b;
+            --bg-sidebar: #23272b;
+            --bg-card: #23272b;
+            --text-main: #f3f4f6;
+            --text-muted: #b0b3b8;
+            --sidebar-shadow: 2px 0 8px rgba(30,30,60,0.25);
+            --card-border: #343a40;
+        }
+        body {
+            min-height: 100vh;
+            background: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+        }
+        .sidebar {
+            min-height: 100vh;
+            box-shadow: var(--sidebar-shadow);
+            background: var(--bg-sidebar);
+            transition: width 0.3s, background 0.3s;
+            width: 210px;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .sidebar-shrunk .sidebar {
+            width: 64px;
+        }
+        .sidebar .sidebar-sticky {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .sidebar .brand {
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-left: 0;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .sidebar .brand .brand-icon {
+            margin-bottom: 0.2rem;
+        }
+        .sidebar .hamburger {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #4f46e5;
+            outline: none;
+            margin: 0;
+            padding: 0.2rem 0;
+            transition: margin 0.3s;
+        }
+        .sidebar .nav {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: stretch;
+        }
+        .sidebar .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sidebar .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: padding 0.3s, color 0.3s;
+            padding-left: 1.5rem;
+            white-space: nowrap;
+            width: 100%;
+            justify-content: flex-start;
+        }
+        .sidebar-shrunk .nav-link span {
+            display: none;
+        }
+        .sidebar .nav-link i {
+            font-size: 1.3rem;
+            min-width: 24px;
+            text-align: center;
+        }
+        .sidebar-shrunk .brand-text {
+            display: none;
+        }
+        .sidebar-shrunk .brand {
+            margin-bottom: 0.5rem;
+        }
+        .sidebar-shrunk .hamburger {
+            margin-top: 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+        .sidebar .compose-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        .sidebar-shrunk .compose-btn span {
+            display: none;
+        }
+        .sidebar-shrunk .compose-btn {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+        }
+        .sidebar .compose-btn i {
+            font-size: 1.2rem;
+        }
+        .main-content {
+            transition: margin-left 0.3s, width 0.3s, background 0.3s, color 0.3s;
+            margin-left: 210px;
+            width: calc(100% - 210px);
+            background: var(--bg-main);
+            color: var(--text-main);
+        }
+        .sidebar-shrunk .main-content {
+            margin-left: 64px;
+            width: calc(100% - 64px);
+        }
+        .account-bar {
+            background: var(--bg-sidebar);
+            color: var(--text-main);
+            box-shadow: 0 2px 8px rgba(80,80,180,0.05);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .account-info {
+            font-weight: 500;
+            color: #4f46e5;
+            margin-right: 1.5rem;
+        }
+        .btn-logout {
+            background: #e0e7ff;
+            color: #4f46e5;
+            border: none;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            padding: 0.4rem 1.2rem;
+            transition: background 0.2s, color 0.2s;
+        }
+        .btn-logout:hover {
+            background: #6366f1;
+            color: #fff;
+        }
+        .brand-icon {
+            background: linear-gradient(90deg, #6366f1 0%, #4f46e5 100%);
+            color: #fff;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 0.7rem;
+            box-shadow: 0 2px 8px rgba(80,80,180,0.10);
+        }
+        .brand-text {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #4f46e5;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card, .offcanvas, .modal-content {
+            background: var(--bg-card) !important;
+            color: var(--text-main) !important;
+            border-radius: 1.25rem !important;
+            border: 1px solid var(--card-border) !important;
+            box-shadow: 0 4px 24px 0 rgba(0,0,0,0.10);
+        }
+        .text-muted, .small, .form-text {
+            color: var(--text-muted) !important;
+        }
+        .sidebar .px-3.py-2 {
+            background: var(--bg-card) !important;
+            border-radius: 1rem !important;
+            border: 1px solid var(--card-border) !important;
+            box-shadow: 0 2px 8px 0 rgba(0,0,0,0.08);
+        }
+        .alert.bg-transparent {
+            background: var(--bg-card) !important;
+            color: var(--text-muted) !important;
+            border: 1px solid var(--card-border) !important;
+        }
+        /* Remove Bootstrap bg/text classes that conflict with theme */
+        .bg-white, .bg-dark, .text-dark, .text-light {
+            background: unset !important;
+            color: unset !important;
+        }
+        .sidebar-shrunk .sidebar-label-title span,
+        .sidebar-shrunk .sidebar-label-name,
+        .sidebar-shrunk .sidebar-label-none {
+            display: none !important;
+        }
+        @media (max-width: 767.98px) {
+            .sidebar {
+                display: none !important;
+            }
+            .sidebar-offcanvas {
+                display: block !important;
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                width: 210px;
+                background: var(--bg-sidebar);
+                z-index: 1200;
+                box-shadow: var(--sidebar-shadow);
+                overflow-y: auto;
+                transition: transform 0.3s;
+                transform: translateX(-100%);
+            }
+            .sidebar-offcanvas.show {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+            .mobile-hamburger {
+                display: inline-flex !important;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.7rem;
+                color: #4f46e5;
+                background: none;
+                border: none;
+                margin-right: 1rem;
+            }
+            .account-bar {
+                flex-wrap: wrap;
+                padding: 0.7rem 0.5rem;
+                justify-content: space-between;
+                gap: 0.5rem;
+            }
+            .account-bar .mobile-hamburger {
+                margin-right: 0.5rem;
+            }
+            .account-bar .search-form {
+                flex: 1 1 100%;
+                min-width: 0;
+                margin: 0.5rem 0;
+            }
+            .account-bar .search-form input,
+            .account-bar .search-form button,
+            .account-bar .search-form .btn {
+                width: 100%;
+                margin-bottom: 0.5rem;
+            }
+            .account-bar .search-form .btn {
+                margin-bottom: 0;
+            }
+            .account-bar .btn,
+            .account-bar .btn-link {
+                margin-left: 0.5rem;
+            }
+        }
+        @media (min-width: 768px) {
+            .sidebar-offcanvas, .mobile-hamburger { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+<form id="csrfTokenForm" style="display:none;">{% csrf_token %}</form>
+<script>
+  try {
+    if (localStorage.getItem('sidebarShrunk') === 'true') {
+      document.documentElement.classList.add('sidebar-shrunk');
+    }
+  } catch (e) {}
+</script>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Sidebar (desktop) -->
+            <nav id="sidebar" class="col-md-2 d-none d-md-block sidebar p-0">
+                <div class="sidebar-sticky pt-4">
+                    <div class="d-flex flex-column align-items-center brand">
+                        <span class="brand-icon">C</span>
+                        <span class="brand-text">Charan</span>
+                    </div>
+                    <button class="hamburger" id="sidebarToggle" title="Toggle sidebar">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <ul class="nav flex-column mt-2">
+                        <li class="nav-item mb-2"><a class="nav-link" href="{% url 'inbox' %}" data-bs-toggle="tooltip" data-bs-placement="right" title="Inbox"><i class="bi bi-inbox"></i> <span>Inbox</span>{% if unread_inbox_count > 0 %}<span class="badge bg-danger ms-2">{{ unread_inbox_count }}</span>{% endif %}</a></li>
+                        <li class="nav-item mb-2"><a class="nav-link" href="{% url 'starred' %}" data-bs-toggle="tooltip" data-bs-placement="right" title="Starred"><i class="bi bi-star"></i> <span>Starred</span></a></li>
+                        <li class="nav-item mb-2"><a class="nav-link" href="{% url 'sent' %}" data-bs-toggle="tooltip" data-bs-placement="right" title="Sent"><i class="bi bi-send"></i> <span>Sent</span></a></li>
+                        <li class="nav-item mb-2"><a class="nav-link" href="{% url 'archive' %}" data-bs-toggle="tooltip" data-bs-placement="right" title="Archive"><i class="bi bi-archive"></i> <span>Archive</span></a></li>
+                        <li class="nav-item mt-4"><a class="btn btn-primary w-100 compose-btn" href="{% url 'compose' %}" data-bs-toggle="tooltip" data-bs-placement="right" title="Compose"><i class="bi bi-pencil-square"></i> <span>Compose</span></a></li>
+                    </ul>
+                    <hr class="my-2">
+                    <ul class="nav flex-column mt-2">
+                        <li class="nav-item mb-1 fw-bold small text-muted sidebar-label-title" style="padding-left: 1.5rem;"><span>Labels</span></li>
+                        {% for label in request.user.labels.all %}
+                        <li class="nav-item mb-1">
+                            <a class="nav-link" href="{% url 'label_filter' label.pk %}" data-bs-toggle="tooltip" data-bs-placement="right" title="{{ label.name }}">
+                                <i class="bi bi-tag" style="color: {{ label.color }};"></i>
+                                <span class="sidebar-label-name" style="max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle;">{{ label.name }}</span>
+                            </a>
+                        </li>
+                        {% empty %}
+                        <li class="nav-item mb-1"><span class="nav-link text-muted small sidebar-label-none">No labels</span></li>
+                        {% endfor %}
+                        <li class="nav-item mt-2"><a href="{% url 'label_list' %}" class="nav-link text-primary"><i class="bi bi-gear"></i> <span>Manage labels</span></a></li>
+                    </ul>
+                </div>
+            </nav>
+            <!-- Sidebar Offcanvas (mobile) -->
+            <nav id="sidebarOffcanvas" class="sidebar-offcanvas" tabindex="-1">
+                <div class="sidebar-sticky pt-4">
+                    <div class="d-flex flex-column align-items-center brand">
+                        <span class="brand-icon">C</span>
+                        <span class="brand-text">Charan</span>
+                    </div>
+                    <button class="hamburger" id="sidebarToggleMobile" title="Toggle sidebar">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <ul class="nav flex-column mt-2">
+                        <li class="nav-item mb-2"><a class="nav-link" href="{% url 'inbox' %}"><i class="bi bi-inbox"></i> <span>Inbox</span>{% if unread_inbox_count > 0 %}<span class="badge bg-danger ms-2">{{ unread_inbox_count }}</span>{% endif %}</a></li>
+                        <li class="nav-item mb-2"><a class="nav-link" href="{% url 'starred' %}"><i class="bi bi-star"></i> <span>Starred</span></a></li>
+                        <li class="nav-item mb-2"><a class="nav-link" href="{% url 'sent' %}"><i class="bi bi-send"></i> <span>Sent</span></a></li>
+                        <li class="nav-item mb-2"><a class="nav-link" href="{% url 'archive' %}"><i class="bi bi-archive"></i> <span>Archive</span></a></li>
+                        <li class="nav-item mt-4"><a class="btn btn-primary w-100 compose-btn" href="{% url 'compose' %}"><i class="bi bi-pencil-square"></i> <span>Compose</span></a></li>
+                    </ul>
+                    <hr class="my-2">
+                    <ul class="nav flex-column mt-2">
+                        <li class="nav-item mb-1 fw-bold small text-muted sidebar-label-title" style="padding-left: 1.5rem;"><span>Labels</span></li>
+                        {% for label in request.user.labels.all %}
+                        <li class="nav-item mb-1">
+                            <a class="nav-link" href="{% url 'label_filter' label.pk %}"><i class="bi bi-tag" style="color: {{ label.color }};"></i> <span class="sidebar-label-name" style="max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle;">{{ label.name }}</span></a>
+                        </li>
+                        {% empty %}
+                        <li class="nav-item mb-1"><span class="nav-link text-muted small sidebar-label-none">No labels</span></li>
+                        {% endfor %}
+                        <li class="nav-item mt-2"><a href="{% url 'label_list' %}" class="nav-link text-primary"><i class="bi bi-gear"></i> <span>Manage labels</span></a></li>
+                    </ul>
+                </div>
+            </nav>
+            <!-- Main content -->
+            <main id="mainContent" class="main-content col-md-10 ms-sm-auto px-0" style="min-height: 100vh; background: transparent;">
+                <!-- Top account bar -->
+                <div class="account-bar d-flex align-items-center justify-content-between flex-wrap">
+                    <button class="mobile-hamburger d-md-none me-2" id="mobileSidebarToggle" aria-label="Open sidebar"><i class="bi bi-list"></i></button>
+                    <form class="d-flex search-form flex-grow-1 align-items-center" action="{% url 'search' %}" method="get" style="max-width: 480px; min-width: 0;">
+                        <input class="form-control me-2 flex-grow-1" type="search" name="q" placeholder="Search mail..." aria-label="Search" value="{{ query|default:'' }}">
+                        <button class="btn btn-outline-primary me-2" type="submit">Search</button>
+                        <button type="button" class="btn btn-outline-secondary me-2" data-bs-toggle="modal" data-bs-target="#advancedSearchModal" title="Advanced Search"><i class="bi bi-funnel"></i></button>
+                    </form>
+                    <button id="themeToggleBtn" class="btn btn-outline-secondary ms-2" type="button" title="Toggle theme">
+                        <i id="themeToggleIcon" class="bi"></i>
+                    </button>
+                    <button class="btn btn-link p-0 border-0 ms-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#accountSidebar" aria-controls="accountSidebar">
+                        {% if request.user.profile_pic %}
+                        <img src="{{ request.user.profile_pic.url }}" alt="Profile" class="rounded-circle" width="40" height="40" style="object-fit:cover;">
+                        {% else %}
+                        <span style="display:inline-block; width:40px; height:40px; background:linear-gradient(90deg,#6366f1 0%,#4f46e5 100%); border-radius:50%; color:#fff; font-weight:700; font-size:1.3rem; display:flex; align-items:center; justify-content:center;">
+                            {{ request.user.first_name|default:request.user.email|slice:"0:1"|upper }}
+                        </span>
+                        {% endif %}
+                    </button>
+                    <div class="dropdown d-inline-block">
+                      <button id="notifBell" class="btn btn-outline-secondary ms-2 position-relative" type="button" title="Notifications" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-bell"></i>
+                        {% if unread_notification_count > 0 %}
+                          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ unread_notification_count }}</span>
+                        {% endif %}
+                      </button>
+                      <div class="dropdown-menu dropdown-menu-end" aria-labelledby="notifBell" id="notifDropdown">
+                        {% if request.user.notifications.exists %}
+                          {% for notif in request.user.notifications.all|dictsortreversed:"created_at"|slice:":10" %}
+                            <span class="dropdown-item{% if not notif.read %} fw-bold{% endif %}">{{ notif.message|truncatechars:60 }}<br><small class="text-muted">{{ notif.created_at|date:'M d, H:i' }}</small></span>
+                          {% endfor %}
+                        {% else %}
+                          <span class="dropdown-item-text text-muted">No notifications</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                </div>
+                <!-- Account Sidebar (Offcanvas) -->
+                <div class="offcanvas offcanvas-end" tabindex="-1" id="accountSidebar" aria-labelledby="accountSidebarLabel">
+                  <div class="offcanvas-header">
+                    <h5 class="offcanvas-title" id="accountSidebarLabel">Account</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                  </div>
+                  <div class="offcanvas-body">
+                    <div class="text-center mb-4">
+                        {% if request.user.profile_pic %}
+                        <img src="{{ request.user.profile_pic.url }}" alt="Profile" class="rounded-circle mb-2" width="60" height="60" style="object-fit:cover;">
+                        {% else %}
+                        <span style="display:inline-block; width:60px; height:60px; background:linear-gradient(90deg,#6366f1 0%,#4f46e5 100%); border-radius:50%; color:#fff; font-weight:700; font-size:2rem; display:flex; align-items:center; justify-content:center; margin: 0 auto 1rem auto;">
+                            {{ request.user.first_name|default:request.user.email|slice:"0:1"|upper }}
+                        </span>
+                        {% endif %}
+                        <div class="fw-bold mt-2">{{ request.user.first_name }} {{ request.user.last_name }}</div>
+                        <div class="text-muted small">{{ request.user.email }}</div>
+                    </div>
+                    <div class="d-grid gap-2 mt-4">
+                        {% if request.user.is_staff or request.user.is_superuser %}
+                        <a href="/admin/" class="btn btn-success">Admin Panel</a>
+                        <button class="btn btn-outline-secondary" onclick="window.location.href='{% url 'admin_requests' %}'">Queries</button>
+                        {% endif %}
+                        <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editProfileModal">Edit Profile</button>
+                        <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">Settings</button>
+                        {% if not request.user.is_staff and not request.user.is_superuser %}
+                        <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#contactAdminModal">Contact Admin</button>
+                        {% endif %}
+                        <a href="{% url 'logout' %}" class="btn btn-danger">Logout</a>
+                    </div>
+                  </div>
+                </div>
+                <!-- Edit Profile Modal -->
+                <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+                  <div class="modal-dialog">
+                    <div class="modal-content">
+                      <div class="modal-header">
+                        <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <form id="profileEditForm" method="post" action="{% url 'profile_edit_ajax' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="modal-body">
+                          <div id="profileEditSuccess" class="alert alert-success d-none"></div>
+                          <div class="mb-3 text-center">
+                            {% if request.user.profile_pic %}
+                            <img src="{{ request.user.profile_pic.url }}" alt="Profile" class="rounded-circle mb-2" width="60" height="60" style="object-fit:cover;">
+                            {% else %}
+                            <span style="display:inline-block; width:60px; height:60px; background:linear-gradient(90deg,#6366f1 0%,#4f46e5 100%); border-radius:50%; color:#fff; font-weight:700; font-size:2rem; display:flex; align-items:center; justify-content:center; margin: 0 auto 1rem auto;">
+                                {{ request.user.first_name|default:request.user.email|slice:"0:1"|upper }}
+                            </span>
+                            {% endif %}
+                            <input type="file" name="profile_pic" class="form-control mt-2" accept="image/*">
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">First Name</label>
+                            <input type="text" name="first_name" class="form-control" value="{{ request.user.first_name }}" id="profileFirstName">
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" name="last_name" class="form-control" value="{{ request.user.last_name }}" id="profileLastName">
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" name="date_of_birth" class="form-control" value="{{ request.user.date_of_birth|date:'Y-m-d' }}" id="profileDOB">
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">Theme</label>
+                            <select name="theme" class="form-select" id="profileTheme">
+                              <option value="auto" {% if request.user.theme == 'auto' %}selected{% endif %}>Auto</option>
+                              <option value="light" {% if request.user.theme == 'light' %}selected{% endif %}>Light</option>
+                              <option value="dark" {% if request.user.theme == 'dark' %}selected{% endif %}>Dark</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                          <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+                <!-- Advanced Search Modal -->
+                <div class="modal fade" id="advancedSearchModal" tabindex="-1" aria-labelledby="advancedSearchModalLabel" aria-hidden="true">
+                  <div class="modal-dialog">
+                    <div class="modal-content">
+                      <form method="get" action="{% url 'search' %}">
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="advancedSearchModalLabel">Advanced Search</h5>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                          <div class="mb-3">
+                            <label class="form-label">Sender Email</label>
+                            <input type="email" name="sender" class="form-control" placeholder="Sender's email">
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">Subject</label>
+                            <input type="text" name="subject" class="form-control" placeholder="Subject">
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">Date From</label>
+                            <input type="date" name="date_from" class="form-control">
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">Date To</label>
+                            <input type="date" name="date_to" class="form-control">
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">Label</label>
+                            <select name="label" class="form-select">
+                              <option value="">Any</option>
+                              {% for label in request.user.labels.all %}
+                              <option value="{{ label.id }}">{{ label.name }}</option>
+                              {% endfor %}
+                            </select>
+                          </div>
+                        </div>
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                          <button type="submit" class="btn btn-primary">Search</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+                <!-- Settings Modal -->
+                <div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true">
+                  <div class="modal-dialog">
+                    <div class="modal-content">
+                      <div class="modal-header">
+                        <h5 class="modal-title" id="settingsModalLabel">User Settings</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <div class="modal-body">
+                        <form id="settingsForm" method="post" action="{% url 'profile_edit_ajax' %}">
+                          {% csrf_token %}
+                          <div class="mb-3">
+                            <label class="form-label">Email Prefix</label>
+                            <input type="text" name="prefix" class="form-control" value="{{ request.user.prefix }}" required>
+                            <div class="form-text">Your email: <b>{{ request.user.prefix }}@charan.uq</b></div>
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">Notifications</label><br>
+                            <div class="form-check form-switch">
+                              <input class="form-check-input" type="checkbox" id="browserNotif" name="browser_notif" checked>
+                              <label class="form-check-label" for="browserNotif">Browser Notifications</label>
+                            </div>
+                            <div class="form-check form-switch">
+                              <input class="form-check-input" type="checkbox" id="inappNotif" name="inapp_notif" checked>
+                              <label class="form-check-label" for="inappNotif">In-App Notifications</label>
+                            </div>
+                          </div>
+                          <div class="mb-3">
+                            <a href="{% url 'password_change' %}" class="btn btn-outline-primary w-100">Change Password</a>
+                          </div>
+                        </form>
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" form="settingsForm" class="btn btn-primary">Save Settings</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Contact Admin Modal (shared for logged-in users) -->
+                <div class="modal fade" id="contactAdminModal" tabindex="-1" aria-labelledby="contactAdminModalLabel" aria-hidden="true">
+                  <div class="modal-dialog">
+                    <div class="modal-content">
+                      <div class="modal-header">
+                        <h5 class="modal-title" id="contactAdminModalLabel">Contact Admin</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <form method="post" action="{% url 'contact_admin' %}" id="contactAdminForm">
+                        {% csrf_token %}
+                        <div class="modal-body">
+                          <div class="mb-3">
+                            <label class="form-label">Your Email</label>
+                            <input type="email" name="email" class="form-control" value="{{ request.user.email }}" readonly>
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">Alternative Contact (optional)</label>
+                            <input type="text" name="alt_contact" class="form-control" placeholder="Phone or other contact (optional)">
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">Message</label>
+                            <textarea name="message" class="form-control" rows="4" required placeholder="Describe your issue..."></textarea>
+                          </div>
+                        </div>
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                          <button type="submit" class="btn btn-primary">Send Request</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+                <div class="px-4 py-4">
+                    {% block content %}
+                    <!-- Main content will be injected here by child templates -->
+                    {% endblock %}
+                </div>
+            </main>
+        </div>
+    </div>
+    <!-- Notification Toast -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+      <div id="newEmailToast" class="toast align-items-center text-bg-primary border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+          <div class="toast-body">
+            <span id="toastEmailContent"></span>
+          </div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.getElementById('profileEditForm');
+      if (form) {
+        form.onsubmit = function(e) {
+          e.preventDefault();
+          const formData = new FormData(form);
+          fetch(form.action, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') },
+            body: formData
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              document.getElementById('profileEditSuccess').textContent = 'Profile updated successfully!';
+              document.getElementById('profileEditSuccess').classList.remove('d-none');
+              // Update sidebar fields
+              document.querySelectorAll('.offcanvas-body .fw-bold.mt-2').forEach(el => el.textContent = data.first_name + ' ' + data.last_name);
+              document.querySelectorAll('.offcanvas-body .text-muted.small').forEach(el => el.textContent = '{{ request.user.email }}');
+              document.querySelectorAll('.offcanvas-body span[style*="font-size:2rem"]').forEach(el => el.textContent = data.first_name ? data.first_name.charAt(0).toUpperCase() : '{{ request.user.email|slice:"0:1"|upper }}');
+              // Update profile picture if changed
+              if (data.profile_pic_url) {
+                // Offcanvas sidebar
+                document.querySelectorAll('.offcanvas-body img.rounded-circle').forEach(img => img.src = data.profile_pic_url);
+                // Account bar
+                document.querySelectorAll('.account-bar img.rounded-circle').forEach(img => img.src = data.profile_pic_url);
+              }
+              // Update theme live
+              if (data.theme) {
+                setTheme(data.theme);
+              }
+            }
+          });
+        };
+      }
+      // Theme switching logic
+      function setTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+      }
+      // On page load, apply theme
+      let userTheme = '{{ request.user.theme|default:'auto' }}';
+      let storedTheme = localStorage.getItem('theme');
+      if (storedTheme && storedTheme !== userTheme) {
+        setTheme(storedTheme);
+      } else {
+        setTheme(userTheme);
+      }
+      // Listen for theme select change
+      const themeSelect = document.getElementById('profileTheme');
+      if (themeSelect) {
+        themeSelect.addEventListener('change', function() {
+          setTheme(this.value);
+        });
+      }
+      // Listen for system theme changes if auto
+      if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+          let theme = localStorage.getItem('theme') || '{{ request.user.theme|default:'auto' }}';
+          if (theme === 'auto') setTheme('auto');
+        });
+      }
+      // Theme toggle button logic
+      function updateThemeToggleIcon(theme) {
+        const icon = document.getElementById('themeToggleIcon');
+        if (!icon) return;
+        if (theme === 'dark') {
+          icon.className = 'bi bi-moon-fill';
+        } else {
+          icon.className = 'bi bi-sun-fill';
+        }
+      }
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', function() {
+          let currentTheme = document.documentElement.getAttribute('data-theme') || 'auto';
+          let newTheme = (currentTheme === 'dark') ? 'light' : 'dark';
+          setTheme(newTheme);
+          // If profileTheme select exists, update it too
+          const themeSelect = document.getElementById('profileTheme');
+          if (themeSelect) themeSelect.value = newTheme;
+          updateThemeToggleIcon(newTheme);
+        });
+      }
+      // On page load, set correct icon
+      let initialTheme = document.documentElement.getAttribute('data-theme') || 'auto';
+      updateThemeToggleIcon(initialTheme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : initialTheme);
+      // Star toggle AJAX
+      document.querySelectorAll('.star-toggle').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var emailId = this.getAttribute('data-email-id');
+          var icon = this.querySelector('i');
+          fetch('{% url "toggle_starred" %}', {
+            method: 'POST',
+            headers: {
+              'X-CSRFToken': getCookie('csrftoken'),
+              'Accept': 'application/json',
+            },
+            body: new URLSearchParams({email_id: emailId})
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              if (data.starred) {
+                icon.classList.remove('bi-star');
+                icon.classList.add('bi-star-fill', 'text-warning');
+              } else {
+                icon.classList.remove('bi-star-fill', 'text-warning');
+                icon.classList.add('bi-star');
+              }
+            }
+          });
+        });
+      });
+      // Mobile sidebar toggle (use only the header hamburger)
+      const mobileSidebarToggle = document.getElementById('mobileSidebarToggle');
+      const sidebarOffcanvas = document.getElementById('sidebarOffcanvas');
+      const sidebarToggleMobile = document.getElementById('sidebarToggleMobile');
+      if (mobileSidebarToggle && sidebarOffcanvas) {
+        mobileSidebarToggle.addEventListener('click', function() {
+          sidebarOffcanvas.classList.add('show');
+        });
+      }
+      if (sidebarToggleMobile && sidebarOffcanvas) {
+        sidebarToggleMobile.addEventListener('click', function() {
+          sidebarOffcanvas.classList.remove('show');
+        });
+      }
+      document.addEventListener('click', function(e) {
+        if (sidebarOffcanvas.classList.contains('show') && !sidebarOffcanvas.contains(e.target) && !mobileSidebarToggle.contains(e.target)) {
+          sidebarOffcanvas.classList.remove('show');
+        }
+      });
+      // Desktop sidebar shrink/expand toggle
+      const sidebarToggle = document.getElementById('sidebarToggle');
+      if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', function() {
+          document.documentElement.classList.toggle('sidebar-shrunk');
+          try {
+            localStorage.setItem('sidebarShrunk', document.documentElement.classList.contains('sidebar-shrunk'));
+          } catch (e) {}
+        });
+      }
+      // Settings modal AJAX
+      const settingsForm = document.getElementById('settingsForm');
+      if (settingsForm) {
+        settingsForm.onsubmit = function(e) {
+          e.preventDefault();
+          const formData = new FormData(settingsForm);
+          fetch(settingsForm.action, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') },
+            body: formData
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              // Show a success toast or alert
+              let alert = document.createElement('div');
+              alert.className = 'alert alert-success';
+              alert.textContent = 'Settings updated successfully!';
+              settingsForm.prepend(alert);
+              setTimeout(() => { alert.remove(); }, 2000);
+              // Update prefix/email in UI if changed
+              if (data.prefix) {
+                document.querySelectorAll('.form-text b').forEach(el => el.textContent = data.prefix + '@charan.uq');
+              }
+              // Optionally update notification toggles (if you want to reflect server state)
+              if ('browser_notif' in data) {
+                document.getElementById('browserNotif').checked = data.browser_notif;
+              }
+              if ('inapp_notif' in data) {
+                document.getElementById('inappNotif').checked = data.inapp_notif;
+              }
+              // Close modal after short delay
+              setTimeout(() => {
+                const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('settingsModal'));
+                modal.hide();
+              }, 1200);
+            } else if (data.errors) {
+              // Show errors
+              let alert = document.createElement('div');
+              alert.className = 'alert alert-danger';
+              alert.textContent = Object.values(data.errors).flat().join(' ');
+              settingsForm.prepend(alert);
+              setTimeout(() => { alert.remove(); }, 3000);
+            }
+          });
+        };
+      }
+    });
+    function showNewEmailToast(subject, sender) {
+      const toastEl = document.getElementById('newEmailToast');
+      const toastContent = document.getElementById('toastEmailContent');
+      toastContent.textContent = `New email from ${sender}: ${subject}`;
+      const toast = new bootstrap.Toast(toastEl);
+      toast.show();
+    }
+    function showBrowserNotification(subject, sender) {
+      if (window.Notification && Notification.permission === 'granted') {
+        new Notification('New Email', { body: `From: ${sender}\nSubject: ${subject}` });
+      }
+    }
+    function pollNewEmails() {
+      fetch('/api/new-emails/', { credentials: 'same-origin' })
+        .then(res => res.json())
+        .then(data => {
+          if (data.count > 0 && data.emails) {
+            data.emails.forEach(email => {
+              showNewEmailToast(email.subject, email.sender);
+              showBrowserNotification(email.subject, email.sender);
+            });
+          }
+        });
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      // Request notification permission
+      if (window.Notification && Notification.permission !== 'granted') {
+        Notification.requestPermission();
+      }
+      setInterval(pollNewEmails, 30000); // Poll every 30 seconds
+    });
+    document.addEventListener('DOMContentLoaded', function() {
+      // Contact Admin AJAX (for both logged-in and password reset modals)
+      var contactForm = document.getElementById('contactAdminForm');
+      if (contactForm) {
+        contactForm.onsubmit = function(e) {
+          e.preventDefault();
+          var formData = new FormData(contactForm);
+          fetch(contactForm.action, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') },
+            body: formData
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              // Show a toast or alert
+              let toast = document.createElement('div');
+              toast.className = 'toast align-items-center text-bg-success border-0 show';
+              toast.style.position = 'fixed';
+              toast.style.bottom = '1rem';
+              toast.style.right = '1rem';
+              toast.style.zIndex = 2000;
+              toast.innerHTML = '<div class="d-flex"><div class="toast-body">Your request has been sent to the admin. We will contact you soon.</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div>';
+              document.body.appendChild(toast);
+              setTimeout(() => { toast.remove(); }, 4000);
+              // Close modal
+              var modal = bootstrap.Modal.getInstance(document.getElementById('contactAdminModal'));
+              if (modal) modal.hide();
+              contactForm.reset();
+            } else {
+              alert('There was an error. Please try again.');
+            }
+          });
+        };
+      }
+    });
+    document.addEventListener('DOMContentLoaded', function() {
+      var notifBell = document.getElementById('notifBell');
+      if (notifBell) {
+        notifBell.addEventListener('click', function() {
+          console.log('Notification bell clicked');
+          fetch('/notifications/mark_read/', {method: 'POST', headers: {'X-CSRFToken': getCookie('csrftoken')}});
+        });
+      }
+    });
+    </script>
+</body>
+</html> 
